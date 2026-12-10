@@ -1,0 +1,51 @@
+name,station,lat,lon,population
+"New York-Newark-Jersey City, NY-NJ",LGA,40.7794,-73.8803,19498249
+"Los Angeles-Long Beach-Anaheim, CA",LAX,33.9382,-118.3865,12799100
+"Chicago-Naperville-Elgin, IL-IN",ORD,41.9602,-87.9316,9262825
+"Dallas-Fort Worth-Arlington, TX",DFW,32.8968,-97.038,8100037
+"Houston-Pasadena-The Woodlands, TX",IAH,29.9844,-95.3607,7510253
+"Atlanta-Sandy Springs-Roswell, GA",ATL,33.6301,-84.4418,6307261
+"Washington-Arlington-Alexandria, DC-VA-MD-WV",DCA,38.8472,-77.0345,6304975
+"Philadelphia-Camden-Wilmington, PA-NJ-DE-MD",PHL,39.8734,-75.2266,6246160
+"Miami-Fort Lauderdale-West Palm Beach, FL",MIA,25.788,-80.3169,6183199
+"Phoenix-Mesa-Chandler, AZ",PHX,33.4343,-112.0116,5070110
+"Boston-Cambridge-Newton, MA-NH",BOS,42.3606,-71.0097,4919179
+"Riverside-San Bernardino-Ontario, CA",ONT,34.056,-117.6012,4688053
+"San Francisco-Oakland-Fremont, CA",SFO,37.619,-122.3749,4566961
+"Detroit-Warren-Dearborn, MI",DTW,42.23,-83.33,4342304
+"Seattle-Tacoma-Bellevue, WA",SEA,47.4447,-122.3144,4044837
+"Minneapolis-St. Paul-Bloomington, MN-WI",MSP,44.8854,-93.2313,3712020
+"Tampa-St. Petersburg-Clearwater, FL",TPA,27.9619,-82.5403,3342963
+"San Diego-Chula Vista-Carlsbad, CA",SAN,32.7339,-117.1845,3269973
+"Denver-Aurora-Centennial, CO",DEN,39.8328,-104.6575,3005131
+"Baltimore-Columbia-Towson, MD",BWI,39.1733,-76.6841,2834316
+"Orlando-Kissimmee-Sanford, FL",MCO,28.4294,-81.309,2817933
+"Charlotte-Concord-Gastonia, NC-SC",CLT,35.2225,-80.9543,2805115
+"St. Louis, MO-IL",STL,38.7525,-90.3734,2796999
+"San Antonio-New Braunfels, TX",SAT,29.53,-98.4673,2703999
+"Portland-Vancouver-Hillsboro, OR-WA",PDX,45.5908,-122.6003,2508050
+"Austin-Round Rock-San Marcos, TX",AUS,30.183,-97.6799,2473275
+"Pittsburgh, PA",PIT,40.4915,-80.2329,2422725
+"Sacramento-Roseville-Folsom, CA",SMF,38.6954,-121.5908,2420608
+"Las Vegas-Henderson-North Las Vegas, NV",LAS,36.0719,-115.1634,2336573
+"Cincinnati, OH-KY-IN",CVG,39.0431,-84.6717,2271479
+"Kansas City, MO-KS",MCI,39.2976,-94.7139,2221343
+"Columbus, OH",CMH,39.9914,-82.8808,2180271
+"Cleveland, OH",CLE,41.4056,-81.8519,2158932
+"Indianapolis-Carmel-Greenwood, IN",IND,39.7084,-86.3048,2138468
+"Nashville-Davidson--Murfreesboro--Franklin, TN",BNA,36.1189,-86.6892,2102573
+"San Jose-Sunnyvale-Santa Clara, CA",SJC,37.3594,-121.9244,1945767
+"Virginia Beach-Chesapeake-Norfolk, VA-NC",ORF,36.9033,-76.1922,1787169
+"Jacksonville, FL",JAX,30.4941,-81.6879,1713240
+"Providence-Warwick, RI-MA",PVD,41.7219,-71.4325,1677803
+"Milwaukee-Waukesha, WI",MKE,42.9472,-87.8967,1560424
+"Raleigh-Cary, NC",RDU,35.8922,-78.7819,1509231
+"Oklahoma City, OK",OKC,35.3889,-97.6006,1477926
+"Louisville/Jefferson County, KY-IN",SDF,38.1774,-85.7308,1365557
+"Richmond, VA",RIC,37.5115,-77.3234,1349732
+"Memphis, TN-MS-AR",MEM,35.0611,-89.985,1335674
+"Salt Lake City-Murray, UT",SLC,40.78,-111.97,1267864
+"Birmingham, AL",BHM,33.5655,-86.7449,1184290
+"Fresno, CA",FAT,36.78,-119.7194,1180020
+"Grand Rapids-Wyoming-Kentwood, MI",GRR,42.8821,-85.523,1162950
+"Buffalo-Cheektowaga, NY",BUF,42.9408,-78.7358,1155604
