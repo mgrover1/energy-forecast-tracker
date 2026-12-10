@@ -3,6 +3,8 @@
 Tracks how weather-driven energy forecasts change from run to run, turns the
 changes into a small set of signals, and scores those signals with a hindcast.
 
+Live dashboard: https://mgrover1.github.io/energy-forecast-tracker/
+
 It works on any daily energy metric derived from ensemble weather forecasts:
 
 | Metric | Market it speaks to |
@@ -20,11 +22,14 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 
 - **Ingest:** runs on real data. Population-weighted HDD at 50 airport
   stations, 14 forecast days per 00Z run, all three ensembles.
+- **Normals:** 1991-2020 daily HDD from station observations.
 - **Verification:** 30 runs (27 Oct to 25 Nov 2026) scored against airport
-  observations. See `results/FINDINGS.md`.
-- **Dashboard:** static page in `site/`, built from real data.
-- **Not built yet:** climatology ("vs normal"), per-station bias correction,
-  regimes on real fields, signal hindcast, gas or load weights, regions.
+  observations, raw and bias-corrected out of sample, with skill against the
+  normal. See `results/FINDINGS.md`.
+- **Dashboard:** static page in `site/`, published from the `gh-pages`
+  branch. It is rebuilt by hand for now.
+- **Not built yet:** regimes on real fields, signal hindcast, gas or load
+  weights, regions, scheduled rebuilds.
 
 ## Ground rules
 
@@ -37,7 +42,9 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 |---|---|
 | `src/energytracker/ingest.py` | Read ensembles at stations, build HDD run tables |
 | `src/energytracker/obs.py` | Airport observations on the same daily convention |
-| `src/energytracker/data/metros.csv` | 50 Lower-48 metros: station, coordinates, population |
+| `src/energytracker/climatology.py` | 1991-2020 normals |
+| `src/energytracker/correction.py` | Lead-day bias correction |
+| `src/energytracker/data/` | Metro stations and weights; normals |
 | `src/energytracker/metrics.py` | Metric registry, wind power curve, net load |
 | `src/energytracker/degree_days.py` | Degree days, weighting, gas-day handling |
 | `src/energytracker/revisions.py` | Fixed-window revisions, streaks, timing vs air mass |
@@ -48,8 +55,9 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 | `src/energytracker/hindcast.py` | Signal scoring |
 | `src/energytracker/brief.py` | Desk brief text for any metric |
 | `scripts/pull_runs.py` | Pull runs for one model, resumable |
+| `scripts/build_normals.py` | Build the station normals |
 | `scripts/verify_runs.py` | Score pulled runs against observations |
-| `scripts/first_look.py` | Summarise run-to-run changes |
+| `scripts/skill_report.py` | Skill against the normal, with out-of-sample correction |
 | `scripts/build_site.py` | Build `site/data.json` |
 | `site/` | Static dashboard |
 | `results/` | Outputs of real runs and findings |
@@ -59,7 +67,7 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 ## Quick start
 
 ```bash
-pip install -e ".[dev,data]"
+pip install -e ".[dev,data]" duckdb
 pytest
 for m in ifs_ens aifs_ens gefs; do python scripts/pull_runs.py $m 2026-12-04 2026-12-09 runs; done
 python -m http.server -d site   # then open http://localhost:8000
@@ -72,6 +80,7 @@ python -m http.server -d site   # then open http://localhost:8000
   and observations alike.
 - Base 65 degF. Weights: Census 2023 metro population.
 - Runs compared at 00Z only, because two of the three archives hold 00Z runs.
+- Dashboard values are bias-corrected by lead day, per model.
 
 ## Data and attribution
 
@@ -86,8 +95,7 @@ python -m http.server -d site   # then open http://localhost:8000
 
 - Population weights stand in for gas or load weights.
 - 50 metros cover about 63% of US metro population.
-- Airport sites differ from model grid cells; forecasts are not yet bias-corrected.
-- The verification sample is one month.
+- The verification sample is one autumn month with no cold outbreak.
 - The wind power curve is generic, not fitted to any fleet.
 - Weather-driven demand and renewable supply only. Outages, freeze-offs and
   fuel constraints are not modelled.
