@@ -18,14 +18,13 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 
 ## Status
 
-- Ingest runs on real data: population-weighted HDD at 50 metro areas for all
-  three ensembles, 14 forecast days per 00Z run. First pull: runs of
-  4 to 9 Dec 2026, in `results/`.
-- Not yet built: climatology ("vs normal"), verification against
-  observations, regimes on real fields, the hindcast runner, the dashboard
-  front end, gas or load weights.
-- Nothing in `results/` has been verified against observations. Level
-  differences between models there are observations, not conclusions.
+- **Ingest:** runs on real data. Population-weighted HDD at 50 airport
+  stations, 14 forecast days per 00Z run, all three ensembles.
+- **Verification:** 30 runs (27 Oct to 25 Nov 2026) scored against airport
+  observations. See `results/FINDINGS.md`.
+- **Dashboard:** static page in `site/`, built from real data.
+- **Not built yet:** climatology ("vs normal"), per-station bias correction,
+  regimes on real fields, signal hindcast, gas or load weights, regions.
 
 ## Ground rules
 
@@ -36,8 +35,9 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 
 | Path | What |
 |---|---|
-| `src/energytracker/ingest.py` | Read ensembles at metro points, build HDD run tables |
-| `src/energytracker/data/metros.csv` | 50 Lower-48 metros, population and coordinates |
+| `src/energytracker/ingest.py` | Read ensembles at stations, build HDD run tables |
+| `src/energytracker/obs.py` | Airport observations on the same daily convention |
+| `src/energytracker/data/metros.csv` | 50 Lower-48 metros: station, coordinates, population |
 | `src/energytracker/metrics.py` | Metric registry, wind power curve, net load |
 | `src/energytracker/degree_days.py` | Degree days, weighting, gas-day handling |
 | `src/energytracker/revisions.py` | Fixed-window revisions, streaks, timing vs air mass |
@@ -47,8 +47,12 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 | `src/energytracker/storage.py` | Gas only: EIA storage weeks and the degree-day regression |
 | `src/energytracker/hindcast.py` | Signal scoring |
 | `src/energytracker/brief.py` | Desk brief text for any metric |
-| `scripts/first_look.py` | Pull recent runs and summarise run-to-run changes |
-| `results/` | Outputs of real runs |
+| `scripts/pull_runs.py` | Pull runs for one model, resumable |
+| `scripts/verify_runs.py` | Score pulled runs against observations |
+| `scripts/first_look.py` | Summarise run-to-run changes |
+| `scripts/build_site.py` | Build `site/data.json` |
+| `site/` | Static dashboard |
+| `results/` | Outputs of real runs and findings |
 | `docs/design.md` | Dashboard design and conventions |
 | `docs/plan.md` | Build checklist |
 
@@ -57,13 +61,15 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 ```bash
 pip install -e ".[dev,data]"
 pytest
-energytracker demo-brief                   # synthetic brief, shows the output shape
-python scripts/first_look.py 2026-12-04 2026-12-09 2026-12-12 2026-12-17 results
+for m in ifs_ens aifs_ens gefs; do python scripts/pull_runs.py $m 2026-12-04 2026-12-09 runs; done
+python -m http.server -d site   # then open http://localhost:8000
 ```
 
-## Conventions in the current ingest
+## Conventions in the current build
 
-- Daily mean: trapezoid over 6-hourly steps from 06Z to 06Z.
+- Each metro is represented by its main airport station.
+- Daily mean: trapezoid over 6-hourly values from 06Z to 06Z, for forecasts
+  and observations alike.
 - Base 65 degF. Weights: Census 2023 metro population.
 - Runs compared at 00Z only, because two of the three archives hold 00Z runs.
 
@@ -72,14 +78,16 @@ python scripts/first_look.py 2026-12-04 2026-12-09 2026-12-12 2026-12-17 results
 - Forecasts: ECMWF IFS ENS, ECMWF AIFS ENS and NOAA GEFS, processed to
   Icechunk Zarr by dynamical.org (https://dynamical.org/catalog/). Licensed
   CC BY 4.0; ECMWF data is also subject to the ECMWF Terms of Use.
-- Metro population and coordinates: US Census Bureau (2023 population
-  estimates, 2020 gazetteer).
+- Observations: ASOS/AWOS reports archived by the Iowa Environmental Mesonet,
+  distributed as GeoParquet by dynamical.org.
+- Metro population: US Census Bureau, 2023 estimates.
 
 ## Known limits
 
 - Population weights stand in for gas or load weights.
 - 50 metros cover about 63% of US metro population.
+- Airport sites differ from model grid cells; forecasts are not yet bias-corrected.
+- The verification sample is one month.
 - The wind power curve is generic, not fitted to any fleet.
-- One winter of AI-ensemble history is a small sample.
 - Weather-driven demand and renewable supply only. Outages, freeze-offs and
   fuel constraints are not modelled.
