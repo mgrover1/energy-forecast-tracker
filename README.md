@@ -27,9 +27,10 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
   observations, raw and bias-corrected out of sample, with skill against the
   normal. See `results/FINDINGS.md`.
 - **Dashboard:** static page in `site/`, published from the `gh-pages`
-  branch. It is rebuilt by hand for now.
+  branch and rebuilt daily at 13:23 UTC by `.github/workflows/daily-site.yml`.
+  The verification panels are static until the scores are re-run.
 - **Not built yet:** regimes on real fields, signal hindcast, gas or load
-  weights, regions, scheduled rebuilds.
+  weights, regions.
 
 ## Ground rules
 
@@ -55,6 +56,7 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 | `src/energytracker/hindcast.py` | Signal scoring |
 | `src/energytracker/brief.py` | Desk brief text for any metric |
 | `scripts/pull_runs.py` | Pull runs for one model, resumable |
+| `scripts/daily_update.py` | Find the newest common run, pull, rebuild site data |
 | `scripts/build_normals.py` | Build the station normals |
 | `scripts/verify_runs.py` | Score pulled runs against observations |
 | `scripts/skill_report.py` | Skill against the normal, with out-of-sample correction |
@@ -69,7 +71,7 @@ ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 ```bash
 pip install -e ".[dev,data]" duckdb
 pytest
-for m in ifs_ens aifs_ens gefs; do python scripts/pull_runs.py $m 2026-12-04 2026-12-09 runs; done
+python scripts/daily_update.py runs results/verification_2026-10-27_2026-11-25.json results/skill_2026-10-27_2026-11-25.json
 python -m http.server -d site   # then open http://localhost:8000
 ```
 
@@ -81,6 +83,7 @@ python -m http.server -d site   # then open http://localhost:8000
 - Base 65 degF. Weights: Census 2023 metro population.
 - Runs compared at 00Z only, because two of the three archives hold 00Z runs.
 - Dashboard values are bias-corrected by lead day, per model.
+- The run-over-run window is forecast days 4 to 9 of the newest run.
 
 ## Data and attribution
 
