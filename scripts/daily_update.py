@@ -1,9 +1,8 @@
 """Daily update: find the newest 00Z run present in all three stores, pull the
-last six runs, and rebuild site/data.json.
+last six runs (station HDD and 500 hPa heights), draw the maps and rebuild
+site/data.json.
 
-Usage: python scripts/daily_update.py RUNS_DIR VERIFICATION_JSON SKILL_JSON
-The fixed window is forecast days 4 to 9 of the newest run, which all six
-runs cover.
+Usage: python scripts/daily_update.py RUNS_DIR VERIFICATION_JSON SKILL_JSON HINDCAST_JSON
 """
 
 from __future__ import annotations
@@ -22,7 +21,7 @@ warnings.filterwarnings("ignore")
 HERE = Path(__file__).parent
 MODELS = ["ifs_ens", "aifs_ens", "gefs"]
 N_RUNS = 6
-LAST_LEAD_H = 6 + 24 * (ingest.N_DAYS - 1) + 24
+LAST_LEAD_H = 360  # the 500 hPa pull needs the 15-day step
 
 
 def complete_inits(model: str, lookback: int = 8) -> list[pd.Timestamp]:
@@ -39,8 +38,14 @@ def complete_inits(model: str, lookback: int = 8) -> list[pd.Timestamp]:
     return ok
 
 
+def run_all(script: str, first: pd.Timestamp, last: pd.Timestamp, runs_dir: str) -> bool:
+    procs = [subprocess.Popen([sys.executable, str(HERE / script), m, str(first.date()), str(last.date()), runs_dir])
+             for m in MODELS]
+    return all(p.wait() == 0 for p in procs)
+
+
 def main(argv) -> int:
-    runs_dir, verification_json, skill_json = argv[1:4]
+    runs_dir, verification_json, skill_json, hindcast_json = argv[1:5]
     available = [set(complete_inits(m)) for m in MODELS]
     common = sorted(set.intersection(*available))
     if not common:
@@ -49,19 +54,19 @@ def main(argv) -> int:
     last = common[-1]
     first = last - pd.Timedelta(days=N_RUNS - 1)
     print("newest common run:", last, "| pulling from", first, flush=True)
-    procs = [subprocess.Popen([sys.executable, str(HERE / "pull_runs.py"), m, str(first.date()), str(last.date()),
-                               runs_dir]) for m in MODELS]
-    if any(p.wait() != 0 for p in procs):
+    if not (run_all("pull_runs.py", first, last, runs_dir) and run_all("pull_z500.py", first, last, runs_dir)):
         print("A pull failed.")
         return 1
     for m in MODELS:
-        have = len(list(Path(runs_dir, m).glob("hdd_*.parquet")))
-        if not Path(runs_dir, m, f"hdd_{last:%Y%m%d}.parquet").exists():
-            print(f"{m}: newest run missing after pull ({have} files); not rebuilding.")
-            return 1
-    w0, w1 = last + pd.Timedelta(days=3), last + pd.Timedelta(days=8)
+        for name in (f"hdd_{last:%Y%m%d}.parquet", f"z500_{last:%Y%m%d}.npz"):
+            if not Path(runs_dir, m, name).exists():
+                print(f"{m}: {name} missing after pull; not rebuilding.")
+                return 1
+    maps = HERE.parent / "site" / "maps"
+    if subprocess.call([sys.executable, str(HERE / "make_maps.py"), runs_dir, str(last.date()), str(maps)]) != 0:
+        return 1
     return subprocess.call([sys.executable, str(HERE / "build_site.py"), runs_dir, verification_json, skill_json,
-                            str(last.date()), str(w0.date()), str(w1.date())])
+                            hindcast_json, str(last.date())])
 
 
 if __name__ == "__main__":

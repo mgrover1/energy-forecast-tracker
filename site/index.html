@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Energy forecast tracker</title>
 <style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#1a1d21;--mut:#5b626b;--line:#e3e4e6;--strong:#c9ccd1;--ifs:#1f5fa8;--aifs:#c2570c;--gefs:#4a5560}
-@media (prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#ececec;--mut:#a3a9b0;--line:#2c2f33;--strong:#44484d;--ifs:#6aa9ea;--aifs:#f0914f;--gefs:#a6adb5}}
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1a1d21;--mut:#5b626b;--line:#e3e4e6;--strong:#c9ccd1;--ifs:#1f5fa8;--aifs:#c2570c;--gefs:#4a5560;--on:#1a7f4b;--r0:#2166ac;--r1:#92c5de;--r2:#f4a582;--r3:#b2182b;--r4:#b9bdc3}
+@media (prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#ececec;--mut:#a3a9b0;--line:#2c2f33;--strong:#44484d;--ifs:#6aa9ea;--aifs:#f0914f;--gefs:#a6adb5;--on:#4cc38a;--r4:#55595f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
@@ -19,13 +19,20 @@ h2{font-size:15px;margin:0 0 8px;font-weight:600}
 .big{font-size:30px;font-weight:600;line-height:1.1}
 .key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}
 .key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.key i.sq{width:10px;height:10px;border-radius:2px}
 svg{width:100%;height:auto;display:block}
 svg text{fill:var(--mut);font-size:11px}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mut);font-weight:500}
+td.on{color:var(--on);font-weight:600}
+td.off{color:var(--mut)}
 .scroll{overflow-x:auto}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tg button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--strong);background:none;color:var(--mut);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#map{width:100%;height:auto;border-radius:6px;display:block}
 </style>
 </head>
 <body>
@@ -36,16 +43,24 @@ th{color:var(--mut);font-weight:500}
 </header>
 <section class="row" id="tiles"></section>
 <section class="row">
-<div class="card"><h2 id="t-window"></h2><div class="mut">Mean, 25–75% box, 10–90% whiskers. Label: latest and change from prior run.</div><div id="c-window"></div></div>
-<div class="card"><h2>Change by valid day, latest run vs prior</h2><div class="mut">HDD per day. Up is colder.</div><div id="c-days"></div></div>
+<div class="card"><h2 id="t-window"></h2><div class="mut">Mean, 25–75% box, 10–90% whiskers.</div><div id="c-window"></div></div>
+<div class="card"><h2>Change by valid day vs prior run</h2><div class="mut">HDD per day. Up is colder.</div><div id="c-days"></div></div>
+</section>
+<section class="row">
+<div class="card"><h2>Signals</h2><div class="mut" id="s-sub"></div><div class="scroll"><table id="st"></table></div></div>
+<div class="card"><h2 id="t-reg"></h2><div class="key" id="k-reg" style="margin-bottom:6px"></div><div id="c-reg"></div></div>
+</section>
+<section class="card"><h2>500 hPa 552 dam spaghetti</h2>
+<div class="tg" id="tg-model"></div><div class="tg" id="tg-day"></div>
+<img id="map" alt="500 hPa 552 dam contour: members, median, 10th and 90th percentiles">
 </section>
 <section class="row">
 <div class="card"><h2>Skill against the 30-year normal</h2><div class="mut" id="v-sub"></div><div id="c-skill"></div></div>
-<div class="card"><h2>Raw bias by lead day</h2><div class="mut">Forecast minus observed, HDD per day, before correction.</div><div id="c-bias"></div></div>
+<div class="card"><h2>Raw bias by lead day</h2><div class="mut">Forecast minus observed, HDD per day.</div><div id="c-bias"></div></div>
 </section>
 <section class="card"><h2>Verification by lead day</h2><div class="scroll"><table id="vt"></table></div></section>
 <footer class="mut">
-Population-weighted HDD at 50 airport stations, base 65°F, daily mean over 06Z–06Z. Forecast values are bias-corrected by lead day; skill uses out-of-sample correction. Normal: 1991–2020 station observations. Forecasts: ECMWF IFS ENS, ECMWF AIFS ENS and NOAA GEFS via dynamical.org (CC BY 4.0; ECMWF Terms of Use). Observations: Iowa Environmental Mesonet ASOS archive via dynamical.org. Population: US Census Bureau. Not investment advice. <span id="gen"></span>
+Population-weighted HDD at 50 airport stations, base 65°F, daily mean over 06Z–06Z. Forecasts bias-corrected by lead day. Normal: 1991–2020 station observations. Regimes: k-means on Nov–Mar 500 hPa height anomalies, NOAA GEFS analysis 2000–2025, fixed. Signal hit rates are in-sample. Forecasts: ECMWF IFS ENS, ECMWF AIFS ENS and NOAA GEFS via dynamical.org (CC BY 4.0; ECMWF Terms of Use). Observations: Iowa Environmental Mesonet ASOS archive via dynamical.org. Population: US Census Bureau. Not investment advice. <span id="gen"></span>
 </footer>
 </main>
 <script>
@@ -55,7 +70,7 @@ function axes(W,H,L,R,T,B,y0,y1,step,Y){let s="";for(let v=y0;v<=y1+1e-9;v+=step
 function nice(lo,hi,n=5){const raw=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);return [Math.floor(lo/st)*st,Math.ceil(hi/st)*st,st]}
 fetch("data.json").then(r=>r.json()).then(D=>{
 const M=D.models;
-document.getElementById("sub").textContent=`Latest run ${D.latest_init} · real data · bias-corrected`;
+document.getElementById("sub").textContent=`Latest run ${D.latest_init} · bias-corrected`;
 document.getElementById("gen").textContent=`Built ${D.generated_utc}.`;
 document.getElementById("tiles").innerHTML=KEYS.map(k=>`<div class="card tile"><div class="mut">${M[k].label} · ${M[k].kind}</div><div class="big" style="color:${COL[k]}">${sg(M[k].revision_common_days)}</div><div class="mut">HDD vs prior run · 14-day ${M[k].total_14_day.toFixed(0)} · ${sg(M[k].total_14_day-D.total_14_day_normal,0)} vs normal</div></div>`).join("");
 {const W=520,H=250,L=36,R=92,T=10,B=28,inits=Object.keys(M.ifs_ens.window_mean_by_init);
@@ -80,6 +95,26 @@ days.forEach((d,i)=>{KEYS.forEach((k,j)=>{const v=M[k].by_valid_day[d]??0,x=L+i*
 s+=`<rect x="${x.toFixed(1)}" y="${(v>=0?Y(0)-h:Y(0)).toFixed(1)}" width="${(bw*0.22).toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[k]}"/>`});
 if(i%2===0)s+=`<text x="${(L+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${d.slice(8)}</text>`});
 document.getElementById("c-days").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Change by valid day">${s}</svg>`}
+if(D.hindcast&&M.ifs_ens.signals){const Hc=D.hindcast,pct=v=>v==null?"–":Math.round(v*100)+"%";
+const fmt=(key,v)=>v==null?"–":key.endsWith("share")?Math.round(v*100)+"%":key==="regime_shift"?sg(v,0):key==="size"?v.toFixed(1)+"×":v.toFixed(0);
+const thr=(key,t)=>key.endsWith("share")?Math.round(t*100)+"%":key==="size"?t+"×":t;
+document.getElementById("s-sub").textContent=`Window ${D.window[0].slice(5)}–${D.window[1].slice(5)}. Hit = obs on the revision's side. ${Hc.n} run-models: all ${pct(Hc.hit_rate_all)}, 4+ fired ${pct(Hc.hit_rate_4_plus)} (n=${Hc.n_4_plus}).`;
+const rows=M.ifs_ens.signals.map((x,i)=>`<tr><td>${x.name}</td><td>≥${thr(x.key,x.threshold)}</td>${KEYS.map(k=>{const y=M[k].signals[i];return `<td class="${y.fired?"on":"off"}">${y.fired?"● ":""}${fmt(y.key,y.value)}</td>`}).join("")}<td>${pct(Hc.by_signal[x.key]?.hit_rate)}</td><td>${Hc.by_signal[x.key]?.n??""}</td></tr>`).join("");
+document.getElementById("st").innerHTML=`<thead><tr><th>Signal</th><th>Fires</th>${KEYS.map(k=>`<th style="color:${COL[k]}">${M[k].label}</th>`).join("")}<th>Hit</th><th>n</th></tr></thead><tbody>${rows}<tr><td>Fired</td><td></td>${KEYS.map(k=>`<td><b>${M[k].n_fired}/6</b></td>`).join("")}<td></td><td></td></tr><tr><td>Window revision, HDD</td><td></td>${KEYS.map(k=>`<td>${sg(M[k].window_revision)}</td>`).join("")}<td></td><td></td></tr></tbody>`}
+if(D.regimes){const RC=["var(--r0)","var(--r1)","var(--r2)","var(--r3)","var(--r4)"],W=520,H=230,L=30,R=6,T=22,B=24,pw=(W-L-R)/3,Y=v=>T+(1-v/100)*(H-T-B);
+document.getElementById("t-reg").textContent=`Regime share, ${D.window[0].slice(5)} to ${D.window[1].slice(5)}, by init`;
+document.getElementById("k-reg").innerHTML=D.regimes.map((r,i)=>`<span><i class="sq" style="background:${RC[i]}"></i>${r.name} ${sg(r.hdd_departure)}</span>`).join("")+`<span><i class="sq" style="background:${RC[4]}"></i>None</span>`;
+let s="";[0,50,100].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+KEYS.forEach((k,j)=>{const sh=M[k].regime_shares_by_init,inits=Object.keys(sh),x0=L+j*pw+8,bw=(pw-16)/inits.length;
+s+=`<text x="${x0}" y="13" style="fill:${COL[k]};font-weight:600;font-size:12px">${M[k].label} · ${M[k].kind}</text>`;
+inits.forEach((d,i)=>{const v=sh[d],x=x0+i*bw;if(v){let c=0;v.forEach((p,r)=>{s+=`<rect x="${x.toFixed(1)}" y="${Y(c+p).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(0,Y(c)-Y(c+p)).toFixed(1)}" fill="${RC[r]}"/>`;c+=p})}
+s+=`<text x="${(x+(bw-3)/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${d.slice(8)}</text>`})});
+document.getElementById("c-reg").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Regime share of member-days by init and model">${s}</svg>`}
+if(D.maps){let mk="ifs_ens",dy=D.maps.days[1];const img=document.getElementById("map"),bm=document.getElementById("tg-model"),bd=document.getElementById("tg-day");
+const draw=()=>{img.src=`maps/spaghetti_${mk}_d${String(dy).padStart(2,"0")}.png?v=${D.latest_init.slice(0,10)}`;
+bm.innerHTML=KEYS.map(k=>`<button data-k="${k}" aria-pressed="${k===mk}">${M[k].label}</button>`).join("");
+bd.innerHTML=D.maps.days.map((d,i)=>`<button data-d="${d}" aria-pressed="${d===dy}">Day ${d} · ${D.maps.valid[i].slice(5)}</button>`).join("")};
+bm.onclick=e=>{if(e.target.dataset.k){mk=e.target.dataset.k;draw()}};bd.onclick=e=>{if(e.target.dataset.d){dy=+e.target.dataset.d;draw()}};draw()}
 function lines(id,field,fixed){const W=520,H=230,L=36,R=10,T=10,B=28,leads=Object.keys(M.ifs_ens.by_lead).map(Number);
 let lo=1e9,hi=-1e9;KEYS.forEach(k=>leads.forEach(d=>{const v=M[k].by_lead[d]?.[field];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));
 let y0,y1,st;if(fixed){[y0,y1,st]=[Math.min(0,Math.floor(lo*5)/5),1,0.2]}else{const a=Math.max(Math.abs(lo),Math.abs(hi));[y0,y1,st]=nice(-a,a,4)}

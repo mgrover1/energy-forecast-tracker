@@ -15,26 +15,29 @@ concurrency:
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -e ".[data]"
-      - name: Pull latest runs and rebuild data
+        run: pip install -e ".[data,maps]"
+      - name: Pull latest runs, draw maps and rebuild data
         run: >
           python scripts/daily_update.py runs
           results/verification_2026-10-27_2026-11-25.json
           results/skill_2026-10-27_2026-11-25.json
+          results/signal_hindcast_2026-10-27_2026-11-25.json
       - name: Publish to gh-pages
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin gh-pages
           git worktree add -B gh-pages /tmp/pages origin/gh-pages
+          mkdir -p /tmp/pages/maps
           cp site/index.html site/data.json /tmp/pages/
+          cp site/maps/*.png /tmp/pages/maps/
           cd /tmp/pages
           git add -A
           if git diff --cached --quiet; then

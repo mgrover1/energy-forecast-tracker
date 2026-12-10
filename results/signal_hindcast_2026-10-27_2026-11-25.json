@@ -1,0 +1,256 @@
+{
+ "period": [
+  "2026-10-27",
+  "2026-11-25"
+ ],
+ "pooled": {
+  "all": {
+   "n_runs": 90,
+   "n_active": 90,
+   "hit_rate_active": 0.6777777777777778,
+   "hit_rate_baseline": 0.6777777777777778,
+   "mae_active": 3.6448629362477414,
+   "mae_baseline": 3.6448629362477414
+  },
+  "fired_2_plus": {
+   "n_runs": 90,
+   "n_active": 90,
+   "hit_rate_active": 0.6777777777777778,
+   "hit_rate_baseline": 0.6777777777777778,
+   "mae_active": 3.6448629362477414,
+   "mae_baseline": 3.6448629362477414
+  },
+  "fired_3_plus": {
+   "n_runs": 90,
+   "n_active": 74,
+   "hit_rate_active": 0.7297297297297297,
+   "hit_rate_baseline": 0.6777777777777778,
+   "mae_active": 3.7279742182889333,
+   "mae_baseline": 3.6448629362477414
+  },
+  "fired_4_plus": {
+   "n_runs": 90,
+   "n_active": 42,
+   "hit_rate_active": 0.8095238095238095,
+   "hit_rate_baseline": 0.6777777777777778,
+   "mae_active": 3.5527250430410855,
+   "mae_baseline": 3.6448629362477414
+  },
+  "by_signal": {
+   "persistence": {
+    "n": 32,
+    "hit_rate": 0.66
+   },
+   "size": {
+    "n": 25,
+    "hit_rate": 0.96
+   },
+   "agreement": {
+    "n": 77,
+    "hit_rate": 0.74
+   },
+   "regime_shift": {
+    "n": 14,
+    "hit_rate": 0.79
+   },
+   "week2_share": {
+    "n": 82,
+    "hit_rate": 0.7
+   },
+   "airmass_share": {
+    "n": 86,
+    "hit_rate": 0.67
+   }
+  },
+  "corr_revision_vs_needed": 0.61,
+  "mean_abs_revision": 2.69
+ },
+ "by_lead": {
+  "ifs_ens": {
+   "all": {
+    "n_runs": 30,
+    "n_active": 30,
+    "hit_rate_active": 0.7,
+    "hit_rate_baseline": 0.7,
+    "mae_active": 4.119499220570365,
+    "mae_baseline": 4.119499220570365
+   },
+   "fired_2_plus": {
+    "n_runs": 30,
+    "n_active": 30,
+    "hit_rate_active": 0.7,
+    "hit_rate_baseline": 0.7,
+    "mae_active": 4.119499220570365,
+    "mae_baseline": 4.119499220570365
+   },
+   "fired_3_plus": {
+    "n_runs": 30,
+    "n_active": 25,
+    "hit_rate_active": 0.8,
+    "hit_rate_baseline": 0.7,
+    "mae_active": 4.253718289053641,
+    "mae_baseline": 4.119499220570365
+   },
+   "fired_4_plus": {
+    "n_runs": 30,
+    "n_active": 11,
+    "hit_rate_active": 1.0,
+    "hit_rate_baseline": 0.7,
+    "mae_active": 3.805416898377045,
+    "mae_baseline": 4.119499220570365
+   },
+   "by_signal": {
+    "persistence": {
+     "n": 11,
+     "hit_rate": 0.82
+    },
+    "size": {
+     "n": 8,
+     "hit_rate": 1.0
+    },
+    "agreement": {
+     "n": 27,
+     "hit_rate": 0.78
+    },
+    "regime_shift": {
+     "n": 3,
+     "hit_rate": 1.0
+    },
+    "week2_share": {
+     "n": 27,
+     "hit_rate": 0.74
+    },
+    "airmass_share": {
+     "n": 27,
+     "hit_rate": 0.7
+    }
+   },
+   "corr_revision_vs_needed": 0.57,
+   "mean_abs_revision": 2.69
+  },
+  "aifs_ens": {
+   "all": {
+    "n_runs": 30,
+    "n_active": 30,
+    "hit_rate_active": 0.7333333333333333,
+    "hit_rate_baseline": 0.7333333333333333,
+    "mae_active": 2.986994743727332,
+    "mae_baseline": 2.986994743727332
+   },
+   "fired_2_plus": {
+    "n_runs": 30,
+    "n_active": 30,
+    "hit_rate_active": 0.7333333333333333,
+    "hit_rate_baseline": 0.7333333333333333,
+    "mae_active": 2.986994743727332,
+    "mae_baseline": 2.986994743727332
+   },
+   "fired_3_plus": {
+    "n_runs": 30,
+    "n_active": 25,
+    "hit_rate_active": 0.72,
+    "hit_rate_baseline": 0.7333333333333333,
+    "mae_active": 3.202908687755176,
+    "mae_baseline": 2.986994743727332
+   },
+   "fired_4_plus": {
+    "n_runs": 30,
+    "n_active": 14,
+    "hit_rate_active": 0.7142857142857143,
+    "hit_rate_baseline": 0.7333333333333333,
+    "mae_active": 3.2331600974015697,
+    "mae_baseline": 2.986994743727332
+   },
+   "by_signal": {
+    "persistence": {
+     "n": 11,
+     "hit_rate": 0.64
+    },
+    "size": {
+     "n": 7,
+     "hit_rate": 1.0
+    },
+    "agreement": {
+     "n": 28,
+     "hit_rate": 0.71
+    },
+    "regime_shift": {
+     "n": 3,
+     "hit_rate": 1.0
+    },
+    "week2_share": {
+     "n": 26,
+     "hit_rate": 0.73
+    },
+    "airmass_share": {
+     "n": 30,
+     "hit_rate": 0.73
+    }
+   },
+   "corr_revision_vs_needed": 0.63,
+   "mean_abs_revision": 2.22
+  },
+  "gefs": {
+   "all": {
+    "n_runs": 30,
+    "n_active": 30,
+    "hit_rate_active": 0.6,
+    "hit_rate_baseline": 0.6,
+    "mae_active": 3.828094844445529,
+    "mae_baseline": 3.828094844445529
+   },
+   "fired_2_plus": {
+    "n_runs": 30,
+    "n_active": 30,
+    "hit_rate_active": 0.6,
+    "hit_rate_baseline": 0.6,
+    "mae_active": 3.828094844445529,
+    "mae_baseline": 3.828094844445529
+   },
+   "fired_3_plus": {
+    "n_runs": 30,
+    "n_active": 24,
+    "hit_rate_active": 0.6666666666666666,
+    "hit_rate_baseline": 0.6,
+    "mae_active": 3.7272674055483592,
+    "mae_baseline": 3.828094844445529
+   },
+   "fired_4_plus": {
+    "n_runs": 30,
+    "n_active": 17,
+    "hit_rate_active": 0.7647058823529411,
+    "hit_rate_baseline": 0.6,
+    "mae_active": 3.652389680115067,
+    "mae_baseline": 3.828094844445529
+   },
+   "by_signal": {
+    "persistence": {
+     "n": 10,
+     "hit_rate": 0.5
+    },
+    "size": {
+     "n": 10,
+     "hit_rate": 0.9
+    },
+    "agreement": {
+     "n": 22,
+     "hit_rate": 0.73
+    },
+    "regime_shift": {
+     "n": 8,
+     "hit_rate": 0.62
+    },
+    "week2_share": {
+     "n": 29,
+     "hit_rate": 0.62
+    },
+    "airmass_share": {
+     "n": 29,
+     "hit_rate": 0.59
+    }
+   },
+   "corr_revision_vs_needed": 0.65,
+   "mean_abs_revision": 3.16
+  }
+ }
+}
