@@ -16,6 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 data = ["dynamical-catalog>=0.8.0", "icechunk", "zarr", "pystac", "pyarrow"]
+maps = ["matplotlib", "cartopy"]
 dev = ["pytest", "ruff"]
 
 [project.scripts]

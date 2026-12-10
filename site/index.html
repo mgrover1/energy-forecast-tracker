@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Energy forecast tracker</title>
 <style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#1a1d21;--mut:#5b626b;--line:#e3e4e6;--strong:#c9ccd1;--ifs:#1f5fa8;--aifs:#c2570c;--gefs:#4a5560}
-@media (prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#ececec;--mut:#a3a9b0;--line:#2c2f33;--strong:#44484d;--ifs:#6aa9ea;--aifs:#f0914f;--gefs:#a6adb5}}
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1a1d21;--mut:#5b626b;--line:#e3e4e6;--strong:#c9ccd1;--ifs:#1f5fa8;--aifs:#c2570c;--gefs:#4a5560;--on:#1a7f4b;--none:#b9bdc3}
+@media (prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#ececec;--mut:#a3a9b0;--line:#2c2f33;--strong:#44484d;--ifs:#6aa9ea;--aifs:#f0914f;--gefs:#a6adb5;--on:#4cc38a;--none:#55595f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
@@ -17,47 +17,66 @@ h2{font-size:15px;margin:0 0 8px;font-weight:600}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;flex:1 1 300px;min-width:0}
 .tile{flex:1 1 160px}
 .big{font-size:30px;font-weight:600;line-height:1.1}
-.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mut)}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
 .key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.key i.sq{width:10px;height:10px;border-radius:2px}
 svg{width:100%;height:auto;display:block}
 svg text{fill:var(--mut);font-size:11px}
 table{border-collapse:collapse;width:100%;font-size:13px}
-th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th,td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--mut);font-weight:500}
+td.on{color:var(--on);font-weight:600}
+td.off{color:var(--mut)}
 .scroll{overflow-x:auto}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.tg button{font:inherit;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--strong);background:none;color:var(--mut);cursor:pointer}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#map{width:100%;height:auto;border-radius:6px;display:block}
+summary{cursor:pointer;font-weight:600}
 </style>
 </head>
 <body>
 <main>
 <header class="row" style="justify-content:space-between;align-items:baseline">
-<div><h1>US heating degree days, run to run</h1><div class="mut" id="sub"></div></div>
-<div class="key"><span><i style="background:var(--ifs)"></i>IFS ENS</span><span><i style="background:var(--aifs)"></i>AIFS ENS</span><span><i style="background:var(--gefs)"></i>GEFS</span><span><i style="background:none;border-top:1px dashed var(--mut);height:0"></i>Normal</span></div>
+<div><h1>US HDD, run to run</h1><div class="mut" id="sub"></div></div>
+<div class="key"><span><i style="background:var(--ifs)"></i>IFS</span><span><i style="background:var(--aifs)"></i>AIFS</span><span><i style="background:var(--gefs)"></i>GEFS</span><span><i style="background:none;border-top:1px dashed var(--mut);height:0"></i>Normal</span></div>
 </header>
 <section class="row" id="tiles"></section>
 <section class="row">
-<div class="card"><h2 id="t-window"></h2><div class="mut">Mean, 25–75% box, 10–90% whiskers. Label: latest and change from prior run.</div><div id="c-window"></div></div>
-<div class="card"><h2>Change by valid day, latest run vs prior</h2><div class="mut">HDD per day. Up is colder.</div><div id="c-days"></div></div>
+<div class="card"><h2 id="t-window"></h2><div id="c-window"></div></div>
+<div class="card"><h2>Δ HDD/day by valid day</h2><div id="c-days"></div></div>
 </section>
 <section class="row">
-<div class="card"><h2>Skill against the 30-year normal</h2><div class="mut" id="v-sub"></div><div id="c-skill"></div></div>
-<div class="card"><h2>Raw bias by lead day</h2><div class="mut">Forecast minus observed, HDD per day, before correction.</div><div id="c-bias"></div></div>
+<div class="card"><h2 id="t-sig">Signals</h2><div class="scroll"><table id="st"></table></div></div>
+<div class="card"><h2 id="t-reg"></h2><div id="c-reg"></div><div class="scroll"><table id="rt"></table></div></div>
 </section>
-<section class="card"><h2>Verification by lead day</h2><div class="scroll"><table id="vt"></table></div></section>
+<section class="card"><h2>500 hPa 552 dam</h2>
+<div class="tg" id="tg-model"></div><div class="tg" id="tg-day"></div>
+<img id="map" alt="500 hPa 552 dam contour: members, median, 10th and 90th percentiles">
+</section>
+<section class="row">
+<div class="card"><h2 id="t-skill">Skill vs normal by lead day</h2><div id="c-skill"></div></div>
+<div class="card"><h2>Raw bias by lead day, HDD/day</h2><div id="c-bias"></div></div>
+</section>
+<details class="card"><summary>Verification table</summary><div class="scroll"><table id="vt"></table></div></details>
 <footer class="mut">
-Population-weighted HDD at 50 airport stations, base 65°F, daily mean over 06Z–06Z. Forecast values are bias-corrected by lead day; skill uses out-of-sample correction. Normal: 1991–2020 station observations. Forecasts: ECMWF IFS ENS, ECMWF AIFS ENS and NOAA GEFS via dynamical.org (CC BY 4.0; ECMWF Terms of Use). Observations: Iowa Environmental Mesonet ASOS archive via dynamical.org. Population: US Census Bureau. Not investment advice. <span id="gen"></span>
+50 airport stations · base 65°F · bias-corrected · hit rates in-sample. Data: ECMWF IFS ENS and AIFS ENS, NOAA GEFS via dynamical.org (CC BY 4.0); IEM ASOS; US Census. Not investment advice. <span id="gen"></span>
 </footer>
 </main>
 <script>
-const KEYS=["ifs_ens","aifs_ens","gefs"],COL={ifs_ens:"var(--ifs)",aifs_ens:"var(--aifs)",gefs:"var(--gefs)"};
+const KEYS=["ifs_ens","aifs_ens","gefs"],COL={ifs_ens:"var(--ifs)",aifs_ens:"var(--aifs)",gefs:"var(--gefs)"},SHORT={ifs_ens:"IFS",aifs_ens:"AIFS",gefs:"GEFS"};
+const SIG={persistence:"Streak",size:"Size",agreement:"Agreement",regime_shift:"Cold regimes",week2_share:"Week-2 share",airmass_share:"Air-mass share"};
+const COLD=["#08519c","#4292c6","#9ecae1"],WARM=["#fdd49e","#fc8d59","#b30000"];
 const sg=(v,d=1)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
+const md=d=>d.slice(8)+"/"+d.slice(5,7);
 function axes(W,H,L,R,T,B,y0,y1,step,Y){let s="";for(let v=y0;v<=y1+1e-9;v+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`}return s}
 function nice(lo,hi,n=5){const raw=(hi-lo)/n,p=Math.pow(10,Math.floor(Math.log10(raw))),st=[1,2,2.5,5,10].map(x=>x*p).find(x=>x>=raw);return [Math.floor(lo/st)*st,Math.ceil(hi/st)*st,st]}
 fetch("data.json").then(r=>r.json()).then(D=>{
-const M=D.models;
-document.getElementById("sub").textContent=`Latest run ${D.latest_init} · real data · bias-corrected`;
+const M=D.models,win=`${md(D.window[0])}–${md(D.window[1])}`;
+document.getElementById("sub").textContent=`Init ${D.latest_init}`;
 document.getElementById("gen").textContent=`Built ${D.generated_utc}.`;
-document.getElementById("tiles").innerHTML=KEYS.map(k=>`<div class="card tile"><div class="mut">${M[k].label} · ${M[k].kind}</div><div class="big" style="color:${COL[k]}">${sg(M[k].revision_common_days)}</div><div class="mut">HDD vs prior run · 14-day ${M[k].total_14_day.toFixed(0)} · ${sg(M[k].total_14_day-D.total_14_day_normal,0)} vs normal</div></div>`).join("");
+document.getElementById("tiles").innerHTML=KEYS.map(k=>`<div class="card tile"><div class="mut">${M[k].label} · ${M[k].kind}</div><div class="big" style="color:${COL[k]}">${sg(M[k].revision_common_days)}</div><div class="mut">14-day ${M[k].total_14_day.toFixed(0)} · ${sg(M[k].total_14_day-D.total_14_day_normal,0)} vs normal</div></div>`).join("");
 {const W=520,H=250,L=36,R=92,T=10,B=28,inits=Object.keys(M.ifs_ens.window_mean_by_init);
 let lo=D.window_normal,hi=D.window_normal;KEYS.forEach(k=>Object.values(M[k].window_quantiles_by_init).forEach(q=>{lo=Math.min(lo,q[0]);hi=Math.max(hi,q[4])}));
 const [y0,y1,st]=nice(lo,hi),Y=v=>+(H-B-(v-y0)/(y1-y0)*(H-T-B)).toFixed(1),X=i=>L+24+i*((W-L-R-48)/(inits.length-1));
@@ -70,8 +89,8 @@ const v=Object.values(M[k].window_mean_by_init),n=v.length;labs.push({y:Y(v[n-1]
 labs.sort((a,b)=>a.y-b.y);for(let i=1;i<labs.length;i++)if(labs[i].y-labs[i-1].y<13)labs[i].y=labs[i-1].y+13;
 labs.forEach(l=>s+=`<text x="${W-R+8}" y="${l.y}" style="fill:${l.c};font-size:12px;font-weight:600">${l.t}</text>`);
 inits.forEach((d,i)=>s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">00Z ${d.slice(8)}</text>`);
-document.getElementById("t-window").textContent=`HDD ${D.window[0].slice(5)} to ${D.window[1].slice(5)}, by init`;
-document.getElementById("c-window").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fixed-window HDD by init">${s}</svg>`}
+document.getElementById("t-window").textContent=`HDD ${win} by init`;
+document.getElementById("c-window").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fixed-window HDD by init: mean, 25-75% box, 10-90% whiskers">${s}</svg>`}
 {const W=520,H=250,L=36,R=10,T=10,B=28,days=Object.keys(M.ifs_ens.by_valid_day);
 let a=0;KEYS.forEach(k=>Object.values(M[k].by_valid_day).forEach(v=>a=Math.max(a,Math.abs(v))));
 const [y0,y1,st]=nice(-a,a,4),Y=v=>+(H-B-(v-y0)/(y1-y0)*(H-T-B)).toFixed(1),bw=(W-L-R)/days.length;
@@ -79,7 +98,31 @@ let s=axes(W,H,L,R,T,B,y0,y1,st,Y)+`<line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2=
 days.forEach((d,i)=>{KEYS.forEach((k,j)=>{const v=M[k].by_valid_day[d]??0,x=L+i*bw+bw*0.14+j*bw*0.25,h=Math.max(1,Math.abs(Y(v)-Y(0)));
 s+=`<rect x="${x.toFixed(1)}" y="${(v>=0?Y(0)-h:Y(0)).toFixed(1)}" width="${(bw*0.22).toFixed(1)}" height="${h.toFixed(1)}" fill="${COL[k]}"/>`});
 if(i%2===0)s+=`<text x="${(L+i*bw+bw/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${d.slice(8)}</text>`});
-document.getElementById("c-days").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Change by valid day">${s}</svg>`}
+document.getElementById("c-days").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Change by valid day, latest run against prior; up is colder">${s}</svg>`}
+if(D.hindcast&&M.ifs_ens.signals){const Hc=D.hindcast,pct=v=>v==null?"–":Math.round(v*100)+"%";
+const fmt=(key,v)=>v==null?"–":key.endsWith("share")?Math.round(v*100)+"%":key==="regime_shift"?sg(v,0):key==="size"?v.toFixed(1)+"×":v.toFixed(0);
+const thr=(key,t)=>key.endsWith("share")?Math.round(t*100)+"%":key==="size"?t+"×":t;
+document.getElementById("t-sig").textContent=`Signals ${win}`;
+const rows=M.ifs_ens.signals.map((x,i)=>`<tr><td>${SIG[x.key]??x.name}</td><td>≥${thr(x.key,x.threshold)}</td>${KEYS.map(k=>{const y=M[k].signals[i];return `<td class="${y.fired?"on":"off"}">${y.fired?"● ":""}${fmt(y.key,y.value)}</td>`}).join("")}<td>${pct(Hc.by_signal[x.key]?.hit_rate)}</td><td>${Hc.by_signal[x.key]?.n??""}</td></tr>`).join("");
+document.getElementById("st").innerHTML=`<thead><tr><th></th><th>Fires</th>${KEYS.map(k=>`<th style="color:${COL[k]}">${SHORT[k]}</th>`).join("")}<th>Hit</th><th>n</th></tr></thead><tbody>${rows}<tr><td>Fired</td><td>≥4</td>${KEYS.map(k=>`<td><b>${M[k].n_fired}/6</b></td>`).join("")}<td>${pct(Hc.hit_rate_4_plus)}</td><td>${Hc.n_4_plus}</td></tr><tr><td>Δ HDD</td><td></td>${KEYS.map(k=>`<td>${sg(M[k].window_revision)}</td>`).join("")}<td>${pct(Hc.hit_rate_all)}</td><td>${Hc.n}</td></tr></tbody>`}
+if(D.regimes){const G=D.regimes,nc=G.filter(r=>r.hdd_departure>0).length,nw=G.length-nc;
+const RC=G.map((r,i)=>i<nc?COLD[Math.round(i*(COLD.length-1)/Math.max(1,nc-1))]:WARM[Math.round((i-nc)*(WARM.length-1)/Math.max(1,nw-1))]).concat(["var(--none)"]);
+const W=520,H=230,L=30,R=6,T=22,B=24,pw=(W-L-R)/3,Y=v=>T+(1-v/100)*(H-T-B);
+const ab=n=>n.replace(/western/gi,"W").replace(/eastern/gi,"E").replace(", "," / ");
+document.getElementById("t-reg").textContent=`Regime share % ${win} by init`;
+let s="";[0,50,100].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
+KEYS.forEach((k,j)=>{const sh=M[k].regime_shares_by_init,inits=Object.keys(sh),x0=L+j*pw+8,bw=(pw-16)/inits.length;
+s+=`<text x="${x0}" y="13" style="fill:${COL[k]};font-weight:600;font-size:12px">${SHORT[k]}</text>`;
+inits.forEach((d,i)=>{const v=sh[d],x=x0+i*bw;if(v){let c=0;v.forEach((p,r)=>{s+=`<rect x="${x.toFixed(1)}" y="${Y(c+p).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(0,Y(c)-Y(c+p)-1).toFixed(1)}" fill="${RC[r]}"/>`;c+=p})}
+s+=`<text x="${(x+(bw-3)/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${d.slice(8)}</text>`})});
+document.getElementById("c-reg").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Regime share of member-days by init and model">${s}</svg>`;
+const last=k=>{const v=Object.values(M[k].regime_shares_by_init).filter(Boolean);return [v[v.length-1],v[v.length-2]]};
+document.getElementById("rt").innerHTML=`<thead><tr><th></th><th>HDD/d</th>${KEYS.map(k=>`<th style="color:${COL[k]}">${SHORT[k]}</th>`).join("")}</tr></thead><tbody>`+G.map((r,i)=>`<tr><td><span class="key"><span><i class="sq" style="background:${RC[i]}"></i>${ab(r.name)}</span></span></td><td>${sg(r.hdd_departure)}</td>${KEYS.map(k=>{const [a,b]=last(k);return a?`<td>${a[i].toFixed(0)} <span class="mut">${b?sg(a[i]-b[i],0):""}</span></td>`:"<td></td>"}).join("")}</tr>`).join("")+"</tbody>"}
+if(D.maps){let mk="ifs_ens",dy=D.maps.days[1];const img=document.getElementById("map"),bm=document.getElementById("tg-model"),bd=document.getElementById("tg-day");
+const draw=()=>{img.src=`maps/spaghetti_${mk}_d${String(dy).padStart(2,"0")}.png?v=${D.latest_init.slice(0,10)}`;
+bm.innerHTML=KEYS.map(k=>`<button data-k="${k}" aria-pressed="${k===mk}">${SHORT[k]}</button>`).join("");
+bd.innerHTML=D.maps.days.map(d=>`<button data-d="${d}" aria-pressed="${d===dy}">D${d}</button>`).join("")};
+bm.onclick=e=>{if(e.target.dataset.k){mk=e.target.dataset.k;draw()}};bd.onclick=e=>{if(e.target.dataset.d){dy=+e.target.dataset.d;draw()}};draw()}
 function lines(id,field,fixed){const W=520,H=230,L=36,R=10,T=10,B=28,leads=Object.keys(M.ifs_ens.by_lead).map(Number);
 let lo=1e9,hi=-1e9;KEYS.forEach(k=>leads.forEach(d=>{const v=M[k].by_lead[d]?.[field];if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));
 let y0,y1,st;if(fixed){[y0,y1,st]=[Math.min(0,Math.floor(lo*5)/5),1,0.2]}else{const a=Math.max(Math.abs(lo),Math.abs(hi));[y0,y1,st]=nice(-a,a,4)}
@@ -89,10 +132,10 @@ KEYS.forEach(k=>{const p=leads.filter(d=>M[k].by_lead[d]).map((d,i)=>(i?"L":"M")
 s+=`<path d="${p.join(" ")}" fill="none" stroke="${COL[k]}" stroke-width="2.2"/>`});
 leads.forEach(d=>{if(d%2===1)s+=`<text x="${X(d).toFixed(1)}" y="${H-8}" text-anchor="middle">${d}</text>`});
 document.getElementById(id).innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${field} by lead day">${s}</svg>`}
-document.getElementById("v-sub").textContent=`1 is perfect, 0 is no better than normal. ${M.ifs_ens.n_inits} runs, ${D.verification_period[0]} to ${D.verification_period[1]}.`;
+document.getElementById("t-skill").textContent=`Skill vs normal by lead day, n=${M.ifs_ens.n_inits}`;
 lines("c-skill","skill",true);lines("c-bias","bias_raw",false);
 const leads=Object.keys(M.ifs_ens.by_lead);
-document.getElementById("vt").innerHTML=`<thead><tr><th>Lead day</th>${KEYS.map(k=>`<th>${M[k].label} raw bias</th><th>MAE</th><th>Skill</th>`).join("")}</tr></thead><tbody>`+
+document.getElementById("vt").innerHTML=`<thead><tr><th>Day</th>${KEYS.map(k=>`<th>${SHORT[k]} bias</th><th>MAE</th><th>Skill</th>`).join("")}</tr></thead><tbody>`+
 leads.map(d=>`<tr><td>${d}</td>${KEYS.map(k=>{const v=M[k].by_lead[d];return v?`<td>${sg(v.bias_raw,2)}</td><td>${v.mae.toFixed(2)}</td><td>${v.skill.toFixed(2)}</td>`:"<td></td><td></td><td></td>"}).join("")}</tr>`).join("")+"</tbody>";
 }).catch(e=>{document.getElementById("sub").textContent="Could not load data.json: "+e});
 </script>

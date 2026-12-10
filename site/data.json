@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-12-10 02:18Z",
+ "generated_utc": "2026-12-10 03:04Z",
  "latest_init": "2026-12-09 00Z",
  "window": [
   "2026-12-12",
@@ -11,6 +11,88 @@
   "2026-10-27",
   "2026-11-25"
  ],
+ "regimes": [
+  {
+   "name": "Western ridge, eastern trough",
+   "hdd_departure": 2.39,
+   "frequency": 0.181
+  },
+  {
+   "name": "Greenland block",
+   "hdd_departure": 1.23,
+   "frequency": 0.131
+  },
+  {
+   "name": "Alaska ridge",
+   "hdd_departure": 0.44,
+   "frequency": 0.118
+  },
+  {
+   "name": "Western ridge, Plains trough",
+   "hdd_departure": -0.83,
+   "frequency": 0.16
+  },
+  {
+   "name": "Alaska trough, eastern ridge",
+   "hdd_departure": -2.14,
+   "frequency": 0.196
+  },
+  {
+   "name": "Western trough, eastern ridge",
+   "hdd_departure": -2.72,
+   "frequency": 0.163
+  }
+ ],
+ "maps": {
+  "days": [
+   4,
+   7,
+   10,
+   13
+  ],
+  "valid": [
+   "2026-12-13",
+   "2026-12-16",
+   "2026-12-19",
+   "2026-12-22"
+  ]
+ },
+ "hindcast": {
+  "period": [
+   "2026-10-27",
+   "2026-11-25"
+  ],
+  "n": 90,
+  "hit_rate_all": 0.68,
+  "hit_rate_4_plus": 0.8,
+  "n_4_plus": 45,
+  "by_signal": {
+   "persistence": {
+    "n": 32,
+    "hit_rate": 0.66
+   },
+   "size": {
+    "n": 25,
+    "hit_rate": 0.96
+   },
+   "agreement": {
+    "n": 77,
+    "hit_rate": 0.74
+   },
+   "regime_shift": {
+    "n": 23,
+    "hit_rate": 0.57
+   },
+   "week2_share": {
+    "n": 82,
+    "hit_rate": 0.7
+   },
+   "airmass_share": {
+    "n": 86,
+    "hit_rate": 0.67
+   }
+  }
+ },
  "models": {
   "ifs_ens": {
    "label": "IFS ENS",
@@ -172,7 +254,109 @@
      "skill": 0.06,
      "spread_skill": 0.6
     }
-   }
+   },
+   "regime_shares_by_init": {
+    "2026-12-04": [
+     0.7,
+     16.0,
+     0.7,
+     44.4,
+     26.8,
+     10.1,
+     1.3
+    ],
+    "2026-12-05": [
+     2.3,
+     7.8,
+     0.0,
+     35.9,
+     48.4,
+     4.9,
+     0.7
+    ],
+    "2026-12-06": [
+     0.7,
+     6.2,
+     0.0,
+     46.4,
+     42.8,
+     2.9,
+     1.0
+    ],
+    "2026-12-07": [
+     0.3,
+     3.6,
+     0.0,
+     45.1,
+     40.5,
+     8.8,
+     1.6
+    ],
+    "2026-12-08": [
+     0.0,
+     1.6,
+     0.0,
+     43.5,
+     41.5,
+     12.7,
+     0.7
+    ],
+    "2026-12-09": [
+     0.0,
+     1.3,
+     0.0,
+     51.6,
+     32.4,
+     14.7,
+     0.0
+    ]
+   },
+   "window_revision": 3.2,
+   "signals": [
+    {
+     "name": "Same-sign runs in a row",
+     "key": "persistence",
+     "value": 3.0,
+     "threshold": 3.0,
+     "fired": true
+    },
+    {
+     "name": "Revision \u00f7 typical change",
+     "key": "size",
+     "value": 0.99,
+     "threshold": 1.0,
+     "fired": false
+    },
+    {
+     "name": "Models agreeing on sign",
+     "key": "agreement",
+     "value": 3.0,
+     "threshold": 2.0,
+     "fired": true
+    },
+    {
+     "name": "Cold-regime share change, pts",
+     "key": "regime_shift",
+     "value": 0.33,
+     "threshold": 10.0,
+     "fired": false
+    },
+    {
+     "name": "Share of change after day 6",
+     "key": "week2_share",
+     "value": 1.0,
+     "threshold": 0.6,
+     "fired": true
+    },
+    {
+     "name": "Share from air mass, not timing",
+     "key": "airmass_share",
+     "value": 1.0,
+     "threshold": 0.5,
+     "fired": true
+    }
+   ],
+   "n_fired": 4
   },
   "aifs_ens": {
    "label": "AIFS ENS",
@@ -334,7 +518,109 @@
      "skill": 0.07,
      "spread_skill": 0.61
     }
-   }
+   },
+   "regime_shares_by_init": {
+    "2026-12-04": [
+     0.3,
+     4.9,
+     0.0,
+     28.4,
+     58.5,
+     5.9,
+     2.0
+    ],
+    "2026-12-05": [
+     1.0,
+     2.0,
+     0.0,
+     27.1,
+     66.0,
+     2.6,
+     1.3
+    ],
+    "2026-12-06": [
+     0.0,
+     1.6,
+     0.0,
+     32.7,
+     58.8,
+     3.3,
+     3.6
+    ],
+    "2026-12-07": [
+     0.0,
+     0.0,
+     0.0,
+     43.8,
+     52.6,
+     3.3,
+     0.3
+    ],
+    "2026-12-08": [
+     0.0,
+     0.0,
+     0.0,
+     31.7,
+     64.1,
+     4.2,
+     0.0
+    ],
+    "2026-12-09": [
+     0.0,
+     0.0,
+     0.0,
+     54.9,
+     32.0,
+     13.1,
+     0.0
+    ]
+   },
+   "window_revision": 1.1,
+   "signals": [
+    {
+     "name": "Same-sign runs in a row",
+     "key": "persistence",
+     "value": 3.0,
+     "threshold": 3.0,
+     "fired": true
+    },
+    {
+     "name": "Revision \u00f7 typical change",
+     "key": "size",
+     "value": 0.4,
+     "threshold": 1.0,
+     "fired": false
+    },
+    {
+     "name": "Models agreeing on sign",
+     "key": "agreement",
+     "value": 3.0,
+     "threshold": 2.0,
+     "fired": true
+    },
+    {
+     "name": "Cold-regime share change, pts",
+     "key": "regime_shift",
+     "value": 0.0,
+     "threshold": 10.0,
+     "fired": false
+    },
+    {
+     "name": "Share of change after day 6",
+     "key": "week2_share",
+     "value": 0.96,
+     "threshold": 0.6,
+     "fired": true
+    },
+    {
+     "name": "Share from air mass, not timing",
+     "key": "airmass_share",
+     "value": 1.0,
+     "threshold": 0.5,
+     "fired": true
+    }
+   ],
+   "n_fired": 4
   },
   "gefs": {
    "label": "GEFS",
@@ -496,7 +782,109 @@
      "skill": -0.03,
      "spread_skill": 0.58
     }
-   }
+   },
+   "regime_shares_by_init": {
+    "2026-12-04": [
+     0.5,
+     5.9,
+     0.0,
+     24.7,
+     43.5,
+     24.2,
+     1.1
+    ],
+    "2026-12-05": [
+     2.2,
+     9.1,
+     0.0,
+     34.4,
+     32.3,
+     19.4,
+     2.7
+    ],
+    "2026-12-06": [
+     4.3,
+     7.5,
+     0.0,
+     31.7,
+     41.4,
+     11.8,
+     3.2
+    ],
+    "2026-12-07": [
+     0.5,
+     3.2,
+     0.0,
+     31.7,
+     41.4,
+     22.0,
+     1.1
+    ],
+    "2026-12-08": [
+     0.0,
+     1.1,
+     0.0,
+     32.8,
+     48.9,
+     17.2,
+     0.0
+    ],
+    "2026-12-09": [
+     0.0,
+     1.6,
+     0.0,
+     29.0,
+     52.2,
+     16.1,
+     1.1
+    ]
+   },
+   "window_revision": 3.3,
+   "signals": [
+    {
+     "name": "Same-sign runs in a row",
+     "key": "persistence",
+     "value": 2.0,
+     "threshold": 3.0,
+     "fired": false
+    },
+    {
+     "name": "Revision \u00f7 typical change",
+     "key": "size",
+     "value": 0.83,
+     "threshold": 1.0,
+     "fired": false
+    },
+    {
+     "name": "Models agreeing on sign",
+     "key": "agreement",
+     "value": 3.0,
+     "threshold": 2.0,
+     "fired": true
+    },
+    {
+     "name": "Cold-regime share change, pts",
+     "key": "regime_shift",
+     "value": 0.54,
+     "threshold": 10.0,
+     "fired": false
+    },
+    {
+     "name": "Share of change after day 6",
+     "key": "week2_share",
+     "value": 1.0,
+     "threshold": 0.6,
+     "fired": true
+    },
+    {
+     "name": "Share from air mass, not timing",
+     "key": "airmass_share",
+     "value": 1.0,
+     "threshold": 0.5,
+     "fired": true
+    }
+   ],
+   "n_fired": 3
   }
  }
 }
