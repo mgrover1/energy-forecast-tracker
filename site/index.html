@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Energy forecast tracker</title>
 <style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#1a1d21;--mut:#5b626b;--line:#e3e4e6;--strong:#c9ccd1;--ifs:#1f5fa8;--aifs:#c2570c;--gefs:#4a5560;--on:#1a7f4b;--r0:#2166ac;--r1:#92c5de;--r2:#f4a582;--r3:#b2182b;--r4:#b9bdc3}
-@media (prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#ececec;--mut:#a3a9b0;--line:#2c2f33;--strong:#44484d;--ifs:#6aa9ea;--aifs:#f0914f;--gefs:#a6adb5;--on:#4cc38a;--r4:#55595f}}
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1a1d21;--mut:#5b626b;--line:#e3e4e6;--strong:#c9ccd1;--ifs:#1f5fa8;--aifs:#c2570c;--gefs:#4a5560;--on:#1a7f4b;--none:#b9bdc3}
+@media (prefers-color-scheme:dark){:root{--bg:#141516;--card:#1d1f21;--ink:#ececec;--mut:#a3a9b0;--line:#2c2f33;--strong:#44484d;--ifs:#6aa9ea;--aifs:#f0914f;--gefs:#a6adb5;--on:#4cc38a;--none:#55595f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
@@ -49,7 +49,7 @@ summary{cursor:pointer;font-weight:600}
 </section>
 <section class="row">
 <div class="card"><h2 id="t-sig">Signals</h2><div class="scroll"><table id="st"></table></div></div>
-<div class="card"><h2 id="t-reg"></h2><div class="key" id="k-reg" style="margin-bottom:6px"></div><div id="c-reg"></div></div>
+<div class="card"><h2 id="t-reg"></h2><div id="c-reg"></div><div class="scroll"><table id="rt"></table></div></div>
 </section>
 <section class="card"><h2>500 hPa 552 dam</h2>
 <div class="tg" id="tg-model"></div><div class="tg" id="tg-day"></div>
@@ -66,7 +66,8 @@ summary{cursor:pointer;font-weight:600}
 </main>
 <script>
 const KEYS=["ifs_ens","aifs_ens","gefs"],COL={ifs_ens:"var(--ifs)",aifs_ens:"var(--aifs)",gefs:"var(--gefs)"},SHORT={ifs_ens:"IFS",aifs_ens:"AIFS",gefs:"GEFS"};
-const SIG={persistence:"Streak",size:"Size",agreement:"Agreement",regime_shift:"Regime shift",week2_share:"Week-2 share",airmass_share:"Air-mass share"};
+const SIG={persistence:"Streak",size:"Size",agreement:"Agreement",regime_shift:"Cold regimes",week2_share:"Week-2 share",airmass_share:"Air-mass share"};
+const COLD=["#08519c","#4292c6","#9ecae1"],WARM=["#fdd49e","#fc8d59","#b30000"];
 const sg=(v,d=1)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
 const md=d=>d.slice(8)+"/"+d.slice(5,7);
 function axes(W,H,L,R,T,B,y0,y1,step,Y){let s="";for(let v=y0;v<=y1+1e-9;v+=step){s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(2)}</text>`}return s}
@@ -104,16 +105,19 @@ const thr=(key,t)=>key.endsWith("share")?Math.round(t*100)+"%":key==="size"?t+"�
 document.getElementById("t-sig").textContent=`Signals ${win}`;
 const rows=M.ifs_ens.signals.map((x,i)=>`<tr><td>${SIG[x.key]??x.name}</td><td>≥${thr(x.key,x.threshold)}</td>${KEYS.map(k=>{const y=M[k].signals[i];return `<td class="${y.fired?"on":"off"}">${y.fired?"● ":""}${fmt(y.key,y.value)}</td>`}).join("")}<td>${pct(Hc.by_signal[x.key]?.hit_rate)}</td><td>${Hc.by_signal[x.key]?.n??""}</td></tr>`).join("");
 document.getElementById("st").innerHTML=`<thead><tr><th></th><th>Fires</th>${KEYS.map(k=>`<th style="color:${COL[k]}">${SHORT[k]}</th>`).join("")}<th>Hit</th><th>n</th></tr></thead><tbody>${rows}<tr><td>Fired</td><td>≥4</td>${KEYS.map(k=>`<td><b>${M[k].n_fired}/6</b></td>`).join("")}<td>${pct(Hc.hit_rate_4_plus)}</td><td>${Hc.n_4_plus}</td></tr><tr><td>Δ HDD</td><td></td>${KEYS.map(k=>`<td>${sg(M[k].window_revision)}</td>`).join("")}<td>${pct(Hc.hit_rate_all)}</td><td>${Hc.n}</td></tr></tbody>`}
-if(D.regimes){const RC=["var(--r0)","var(--r1)","var(--r2)","var(--r3)","var(--r4)"],W=520,H=230,L=30,R=6,T=22,B=24,pw=(W-L-R)/3,Y=v=>T+(1-v/100)*(H-T-B);
+if(D.regimes){const G=D.regimes,nc=G.filter(r=>r.hdd_departure>0).length,nw=G.length-nc;
+const RC=G.map((r,i)=>i<nc?COLD[Math.round(i*(COLD.length-1)/Math.max(1,nc-1))]:WARM[Math.round((i-nc)*(WARM.length-1)/Math.max(1,nw-1))]).concat(["var(--none)"]);
+const W=520,H=230,L=30,R=6,T=22,B=24,pw=(W-L-R)/3,Y=v=>T+(1-v/100)*(H-T-B);
 const ab=n=>n.replace(/western/gi,"W").replace(/eastern/gi,"E").replace(", "," / ");
 document.getElementById("t-reg").textContent=`Regime share % ${win} by init`;
-document.getElementById("k-reg").innerHTML=D.regimes.map((r,i)=>`<span><i class="sq" style="background:${RC[i]}"></i>${ab(r.name)} ${sg(r.hdd_departure)}</span>`).join("");
 let s="";[0,50,100].forEach(v=>s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end">${v}</text>`);
 KEYS.forEach((k,j)=>{const sh=M[k].regime_shares_by_init,inits=Object.keys(sh),x0=L+j*pw+8,bw=(pw-16)/inits.length;
 s+=`<text x="${x0}" y="13" style="fill:${COL[k]};font-weight:600;font-size:12px">${SHORT[k]}</text>`;
-inits.forEach((d,i)=>{const v=sh[d],x=x0+i*bw;if(v){let c=0;v.forEach((p,r)=>{s+=`<rect x="${x.toFixed(1)}" y="${Y(c+p).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(0,Y(c)-Y(c+p)).toFixed(1)}" fill="${RC[r]}"/>`;c+=p})}
+inits.forEach((d,i)=>{const v=sh[d],x=x0+i*bw;if(v){let c=0;v.forEach((p,r)=>{s+=`<rect x="${x.toFixed(1)}" y="${Y(c+p).toFixed(1)}" width="${(bw-3).toFixed(1)}" height="${Math.max(0,Y(c)-Y(c+p)-1).toFixed(1)}" fill="${RC[r]}"/>`;c+=p})}
 s+=`<text x="${(x+(bw-3)/2).toFixed(1)}" y="${H-8}" text-anchor="middle">${d.slice(8)}</text>`})});
-document.getElementById("c-reg").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Regime share of member-days by init and model; legend number is HDD per day against normal">${s}</svg>`}
+document.getElementById("c-reg").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Regime share of member-days by init and model">${s}</svg>`;
+const last=k=>{const v=Object.values(M[k].regime_shares_by_init).filter(Boolean);return [v[v.length-1],v[v.length-2]]};
+document.getElementById("rt").innerHTML=`<thead><tr><th></th><th>HDD/d</th>${KEYS.map(k=>`<th style="color:${COL[k]}">${SHORT[k]}</th>`).join("")}</tr></thead><tbody>`+G.map((r,i)=>`<tr><td><span class="key"><span><i class="sq" style="background:${RC[i]}"></i>${ab(r.name)}</span></span></td><td>${sg(r.hdd_departure)}</td>${KEYS.map(k=>{const [a,b]=last(k);return a?`<td>${a[i].toFixed(0)} <span class="mut">${b?sg(a[i]-b[i],0):""}</span></td>`:"<td></td>"}).join("")}</tr>`).join("")+"</tbody>"}
 if(D.maps){let mk="ifs_ens",dy=D.maps.days[1];const img=document.getElementById("map"),bm=document.getElementById("tg-model"),bd=document.getElementById("tg-day");
 const draw=()=>{img.src=`maps/spaghetti_${mk}_d${String(dy).padStart(2,"0")}.png?v=${D.latest_init.slice(0,10)}`;
 bm.innerHTML=KEYS.map(k=>`<button data-k="${k}" aria-pressed="${k===mk}">${SHORT[k]}</button>`).join("");

@@ -68,6 +68,12 @@ def regime_shares(runs_dir, model: str, run_init, dates) -> np.ndarray | None:
     return regimes.shares(labels.ravel(), regimes.load_default().n_regimes)
 
 
+def cold_share(shares: np.ndarray) -> float:
+    """Combined share of the regimes that run colder than normal."""
+    meta = regimes.load_default().extra["meta"]
+    return float(sum(shares[i] for i, m in enumerate(meta) if m["hdd_departure"] > 0))
+
+
 def assess(frames: dict[str, pd.DataFrame], runs_dir, lead: str, init, history=()) -> dict | None:
     """Revision and signals for `lead` at `init`. `history` holds the lead model's earlier revisions."""
     init = pd.Timestamp(init)
@@ -83,7 +89,8 @@ def assess(frames: dict[str, pd.DataFrame], runs_dir, lead: str, init, history=(
     dates = window_dates(init)
     now = regime_shares(runs_dir, lead, init, dates)
     before = regime_shares(runs_dir, lead, init - pd.Timedelta(days=1), dates)
-    regime_change = float((now[0] - before[0]) * 100) if now is not None and before is not None else float("nan")
+    known = now is not None and before is not None
+    regime_change = (cold_share(now) - cold_share(before)) * 100 if known else float("nan")
     sig = signals.evaluate(
         streak=revisions.same_sign_streak(totals[lead].diff()),
         revision=revs[lead], typical_change=typical,

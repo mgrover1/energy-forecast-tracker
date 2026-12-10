@@ -24,20 +24,34 @@ from energytracker import climatology, regimes
 WINTER = (11, 12, 1, 2, 3)
 CLIM_YEARS = (2000, 2025)
 SMOOTH = 31
+DEFAULT_K = 6
+BOXES = {  # lat0, lat1, lon0, lon1
+    "alaska": (55, 70, -165, -135), "west": (35, 55, -130, -110), "plains": (33, 50, -108, -92),
+    "east": (33, 50, -90, -70), "greenland": (58, 72, -65, -42),
+}
+HIGH_LATITUDE_M = 100  # a high-latitude anomaly this large names the regime
+
+
+def box_means(comp: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> dict[str, float]:
+    return {k: float(comp[np.ix_((lat >= a) & (lat <= b), (lon >= c) & (lon <= d))].mean())
+            for k, (a, b, c, d) in BOXES.items()}
 
 
 def name_regime(comp: np.ndarray, lat: np.ndarray, lon: np.ndarray) -> str:
-    def mean_box(lat0, lat1, lon0, lon1):
-        return float(comp[np.ix_((lat >= lat0) & (lat <= lat1), (lon >= lon0) & (lon <= lon1))].mean())
+    """Name a composite anomaly (m) by its largest feature."""
+    b = box_means(comp, lat, lon)
 
-    east, west = mean_box(33, 50, -95, -70), mean_box(35, 55, -130, -105)
-    e = "trough" if east < 0 else "ridge"
-    w = "trough" if west < 0 else "ridge"
-    if abs(east) > 2 * abs(west):
-        return f"Eastern {e}"
-    if abs(west) > 2 * abs(east):
-        return f"Western {w}"
-    return f"Western {w}, eastern {e}" if e != w else f"Broad {e}"
+    def kind(v: float) -> str:
+        return "trough" if v < 0 else "ridge"
+
+    if b["greenland"] >= HIGH_LATITUDE_M:
+        return "Greenland block"
+    if b["alaska"] >= HIGH_LATITUDE_M:
+        return "Alaska ridge"
+    if b["alaska"] <= -HIGH_LATITUDE_M:
+        return f"Alaska trough, eastern {kind(b['east'])}"
+    down, where = (b["east"], "eastern") if abs(b["east"]) >= abs(b["plains"]) else (b["plains"], "Plains")
+    return f"Western {kind(b['west'])}, {where} {kind(down)}"
 
 
 def unique_names(names: list[str]) -> list[str]:
@@ -53,7 +67,7 @@ def unique_names(names: list[str]) -> list[str]:
 
 def main(argv) -> int:
     train = Path(argv[1])
-    k = int(argv[2]) if len(argv) > 2 else 4
+    k = int(argv[2]) if len(argv) > 2 else DEFAULT_K
     with np.load(train / "z500_analysis.npz") as f:
         z, lat, lon = f["z"], f["lat"], f["lon"]
         time = pd.DatetimeIndex(f["time"])
@@ -95,12 +109,17 @@ def main(argv) -> int:
     centroids = model.centroids[order]
     comps = np.stack([anom[winter][labels == i].mean(axis=0) for i in order]).astype("float32")
 
+    assigned = labels >= 0
+    within = sum(float(np.nansum((dep[labels == r] - np.nanmean(dep[labels == r])) ** 2)) for r in range(k))
+    total = float(np.nansum((dep[assigned] - np.nanmean(dep[assigned])) ** 2))
+
     out = Path(__file__).parent.parent / "src" / "energytracker" / "data" / "regimes_z500.npz"
     np.savez_compressed(out, mean=model.mean.astype("float32"), eofs=model.eofs.astype("float32"),
                         centroids=centroids.astype("float32"), max_dist=np.float32(model.max_dist),
                         lat=lat, lon=lon, clim=np.round(clim).astype("int16"), weights=weights.astype("float32"),
                         composites=np.round(comps).astype("int16"), meta=json.dumps(meta))
-    print("training days:", int(winter.sum()), "| unassigned in training:", round(float((labels < 0).mean()), 3))
+    print("training days:", int(winter.sum()), "| unassigned in training:", round(float((labels < 0).mean()), 3),
+          "| share of daily HDD variance explained:", round(1 - within / total, 3))
     for m in meta:
         print(" ", m)
     print("wrote", out, round(out.stat().st_size / 1e6, 2), "MB")
