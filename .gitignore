@@ -7,7 +7,7 @@ dist/
 build/
 .venv/
 .env
-data/
+/data/
 *.zarr/
 *.nc
 *.grib2

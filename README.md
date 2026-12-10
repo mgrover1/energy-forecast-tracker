@@ -16,9 +16,16 @@ It works on any daily energy metric derived from ensemble weather forecasts:
 The first build targets heating degree days from three ensembles (ECMWF IFS
 ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
 
-**Status: draft scaffold.** The maths is implemented and unit-tested on
-synthetic data. Nothing here has been run against real forecast archives yet.
-Dataset locations in `src/energytracker/io.py` are unset on purpose.
+## Status
+
+- Ingest runs on real data: population-weighted HDD at 50 metro areas for all
+  three ensembles, 14 forecast days per 00Z run. First pull: runs of
+  4 to 9 Dec 2026, in `results/`.
+- Not yet built: climatology ("vs normal"), verification against
+  observations, regimes on real fields, the hindcast runner, the dashboard
+  front end, gas or load weights.
+- Nothing in `results/` has been verified against observations. Level
+  differences between models there are observations, not conclusions.
 
 ## Ground rules
 
@@ -29,6 +36,8 @@ Dataset locations in `src/energytracker/io.py` are unset on purpose.
 
 | Path | What |
 |---|---|
+| `src/energytracker/ingest.py` | Read ensembles at metro points, build HDD run tables |
+| `src/energytracker/data/metros.csv` | 50 Lower-48 metros, population and coordinates |
 | `src/energytracker/metrics.py` | Metric registry, wind power curve, net load |
 | `src/energytracker/degree_days.py` | Degree days, weighting, gas-day handling |
 | `src/energytracker/revisions.py` | Fixed-window revisions, streaks, timing vs air mass |
@@ -38,28 +47,38 @@ Dataset locations in `src/energytracker/io.py` are unset on purpose.
 | `src/energytracker/storage.py` | Gas only: EIA storage weeks and the degree-day regression |
 | `src/energytracker/hindcast.py` | Signal scoring |
 | `src/energytracker/brief.py` | Desk brief text for any metric |
-| `src/energytracker/io.py` | Dataset registry (unset) |
+| `scripts/first_look.py` | Pull recent runs and summarise run-to-run changes |
+| `results/` | Outputs of real runs |
 | `docs/design.md` | Dashboard design and conventions |
 | `docs/plan.md` | Build checklist |
 
 ## Quick start
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev,data]"
 pytest
-energytracker demo-brief                   # synthetic heating degree day brief
-energytracker demo-brief --metric wind_cf  # same shape, wind wording
+energytracker demo-brief                   # synthetic brief, shows the output shape
+python scripts/first_look.py 2026-12-04 2026-12-09 2026-12-12 2026-12-17 results
 ```
 
-## Running the hindcast in the cloud
+## Conventions in the current ingest
 
-The forecast archives are large and live in public cloud buckets, so run the
-hindcast next to the data. `Dockerfile` builds a job image and
-`scripts/run_hindcast.sh` is the entry point. See `docs/plan.md` for sizing.
+- Daily mean: trapezoid over 6-hourly steps from 06Z to 06Z.
+- Base 65 degF. Weights: Census 2023 metro population.
+- Runs compared at 00Z only, because two of the three archives hold 00Z runs.
+
+## Data and attribution
+
+- Forecasts: ECMWF IFS ENS, ECMWF AIFS ENS and NOAA GEFS, processed to
+  Icechunk Zarr by dynamical.org (https://dynamical.org/catalog/). Licensed
+  CC BY 4.0; ECMWF data is also subject to the ECMWF Terms of Use.
+- Metro population and coordinates: US Census Bureau (2023 population
+  estimates, 2020 gazetteer).
 
 ## Known limits
 
-- Population-style weights stand in for gas or load weights until real ones are built.
+- Population weights stand in for gas or load weights.
+- 50 metros cover about 63% of US metro population.
 - The wind power curve is generic, not fitted to any fleet.
 - One winter of AI-ensemble history is a small sample.
 - Weather-driven demand and renewable supply only. Outages, freeze-offs and

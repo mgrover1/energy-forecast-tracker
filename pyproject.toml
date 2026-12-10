@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-data = ["zarr", "icechunk", "s3fs", "requests"]
+data = ["dynamical-catalog>=0.8.0", "icechunk", "zarr", "pystac", "pyarrow"]
 dev = ["pytest", "ruff"]
 
 [project.scripts]
@@ -25,7 +25,7 @@ energytracker = "energytracker.cli:main"
 packages = ["src/energytracker"]
 
 [tool.ruff]
-line-length = 100
+line-length = 110
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
