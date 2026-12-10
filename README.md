@@ -1,13 +1,24 @@
-# hdd-revision-tracker
+# energy-forecast-tracker
 
-Tracks run-to-run changes in US heating degree days (HDD) across three
-ensembles (ECMWF IFS ENS, ECMWF AIFS ENS, NOAA GEFS), turns them into a small
-set of signals, and scores those signals with a hindcast.
+Tracks how weather-driven energy forecasts change from run to run, turns the
+changes into a small set of signals, and scores those signals with a hindcast.
 
-**Status: draft scaffold.** The maths (HDD, revisions, CRPS, regimes, signals,
-brief) is implemented and unit-tested on synthetic data. Nothing here has been
-run against real forecast archives yet. Dataset locations in
-`src/hddtracker/io.py` are unset on purpose.
+It works on any daily energy metric derived from ensemble weather forecasts:
+
+| Metric | Market it speaks to |
+|---|---|
+| Heating degree days | Gas and power demand |
+| Cooling degree days | Power demand |
+| Wind capacity factor | Power supply |
+| Solar capacity factor | Power supply |
+| Net load | Power balance |
+
+The first build targets heating degree days from three ensembles (ECMWF IFS
+ENS, ECMWF AIFS ENS, NOAA GEFS). The rest of the pipeline is metric-agnostic.
+
+**Status: draft scaffold.** The maths is implemented and unit-tested on
+synthetic data. Nothing here has been run against real forecast archives yet.
+Dataset locations in `src/energytracker/io.py` are unset on purpose.
 
 ## Ground rules
 
@@ -18,24 +29,26 @@ run against real forecast archives yet. Dataset locations in
 
 | Path | What |
 |---|---|
-| `src/hddtracker/hdd.py` | Degree days, weighting, gas-day handling |
-| `src/hddtracker/revisions.py` | Fixed-window revisions, streaks, timing vs air mass |
-| `src/hddtracker/verify.py` | CRPS, bias, spread-skill |
-| `src/hddtracker/regimes.py` | Fixed weather regimes, member assignment |
-| `src/hddtracker/signals.py` | The six signal flags and thresholds |
-| `src/hddtracker/storage.py` | EIA storage weeks and the HDD regression |
-| `src/hddtracker/hindcast.py` | Signal scoring |
-| `src/hddtracker/brief.py` | Desk brief text |
-| `src/hddtracker/io.py` | Dataset registry (unset) |
+| `src/energytracker/metrics.py` | Metric registry, wind power curve, net load |
+| `src/energytracker/degree_days.py` | Degree days, weighting, gas-day handling |
+| `src/energytracker/revisions.py` | Fixed-window revisions, streaks, timing vs air mass |
+| `src/energytracker/verify.py` | CRPS, bias, spread-skill |
+| `src/energytracker/regimes.py` | Fixed weather regimes, member assignment |
+| `src/energytracker/signals.py` | The six signal flags and thresholds |
+| `src/energytracker/storage.py` | Gas only: EIA storage weeks and the degree-day regression |
+| `src/energytracker/hindcast.py` | Signal scoring |
+| `src/energytracker/brief.py` | Desk brief text for any metric |
+| `src/energytracker/io.py` | Dataset registry (unset) |
 | `docs/design.md` | Dashboard design and conventions |
-| `docs/plan.md` | Four-week build checklist |
+| `docs/plan.md` | Build checklist |
 
 ## Quick start
 
 ```bash
 pip install -e ".[dev]"
 pytest
-hddtracker demo-brief        # brief from built-in synthetic numbers
+energytracker demo-brief                   # synthetic heating degree day brief
+energytracker demo-brief --metric wind_cf  # same shape, wind wording
 ```
 
 ## Running the hindcast in the cloud
@@ -46,6 +59,8 @@ hindcast next to the data. `Dockerfile` builds a job image and
 
 ## Known limits
 
-- Population-style weights stand in for gas weights until real ones are built.
+- Population-style weights stand in for gas or load weights until real ones are built.
+- The wind power curve is generic, not fitted to any fleet.
 - One winter of AI-ensemble history is a small sample.
-- Demand only. Freeze-offs and other supply losses are not modelled.
+- Weather-driven demand and renewable supply only. Outages, freeze-offs and
+  fuel constraints are not modelled.

@@ -3,8 +3,9 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-from hddtracker import brief, hdd, hindcast, regimes, revisions, signals, storage, verify
-from hddtracker.cli import demo_brief
+from energytracker import brief, hindcast, regimes, revisions, signals, storage, verify
+from energytracker import degree_days as hdd
+from energytracker.cli import demo_brief
 
 
 def test_hdd_and_cdd():
@@ -114,6 +115,7 @@ def test_brief_text_and_quiet_day():
     text = brief.render(init_label="X", total=412, revision=11, vs_consensus=6, vs_normal=38,
                         where="week 2", signals=_sample_signals(), next_run="12Z")
     assert "Call: colder. Confidence: medium." in text
+    assert "- 15-day: 412 HDD." in text
     assert "Signals: 5 of 6." in text and "regime shift" in text
     quiet = signals.evaluate(streak=1, revision=1.0, typical_change=7.0, model_revisions=[1.0, -1.0],
                              regime_change_pts=0.0, week2_share=0.2, airmass_share=0.2)

@@ -1,6 +1,7 @@
 # Build plan
 
-About 30 hours over four weeks.
+About 30 hours over four weeks for the first metric (heating degree days),
+then one more metric at a time.
 
 ## Week 1: pipeline (8 h)
 
@@ -26,13 +27,20 @@ About 30 hours over four weeks.
 - [ ] Reanalysis 500 hPa anomalies, winter months, area-weighted
 - [ ] Fit three or four regimes once; name them; save the model
 - [ ] Assign members per run; share table per model
-- [ ] HDD per regime; reliability of regime shares
+- [ ] Metric value per regime; reliability of regime shares
 
 ## Week 4: regions and write-up (6 h)
 
 - [ ] PJM, MISO, ERCOT first; then the other six
 - [ ] Brief generator wired to real state
 - [ ] One-page write-up: method, results, where it failed, limits
+
+## Next metrics, in order
+
+- [ ] Cooling degree days (same inputs, summer hindcast)
+- [ ] Wind capacity factor for ERCOT, SPP and MISO (needs 100 m wind per member)
+- [ ] Solar capacity factor for CAISO and ERCOT
+- [ ] Net load, once a simple load model exists
 
 ## Cloud sizing notes
 
