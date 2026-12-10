@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hddtracker"
+version = "0.0.1"
+description = "Run-to-run heating degree day revisions, signals and hindcast"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy",
+  "pandas",
+  "xarray",
+  "scikit-learn",
+]
+
+[project.optional-dependencies]
+data = ["zarr", "icechunk", "s3fs", "requests"]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+hddtracker = "hddtracker.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/hddtracker"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
